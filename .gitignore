@@ -1,0 +1,25 @@
+# Binaries & build artifacts
+quditstim_bench
+quditstim_bench.exe
+libquditstim.so
+libquditstim.dylib
+quditstim.dll
+*.obj
+*.exp
+*.lib
+*.pdb
+build/
+dist/
+*.egg-info/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
