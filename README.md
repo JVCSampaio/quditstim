@@ -3,13 +3,44 @@
 Simulate quantum error correction on qutrits. QuditStim takes ternary CSS check matrices, builds flagged syndrome-extraction circuits and measures how often recovery fails under circuit-level noise.
 
 [![Linux and Windows CI](https://github.com/JVCSampaio/quditstim/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JVCSampaio/quditstim/actions/workflows/ci.yml)
-[v0.1.0](https://github.com/JVCSampaio/quditstim/tree/v0.1.0) · [MIT license](LICENSE)
+[Releases](https://github.com/JVCSampaio/quditstim/releases) · [MIT license](LICENSE)
 
 [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [Extraction audit](#extraction-audit)
 
 ## Quick start
 
-From the repository root, build the C++20 command-line simulator and shared library. The Python interface uses NumPy. The benchmark plot also requires Matplotlib.
+### Install the Python package
+
+Use 64-bit CPython 3.9+ on x86-64 with AVX2 and BMI1. The wheels bundle the
+native engine. Pick the command for your platform in a fresh virtual environment.
+
+```powershell
+# Windows x64
+python -m pip install https://github.com/JVCSampaio/quditstim/releases/download/v0.1.1/quditstim-0.1.1-cp39-abi3-win_amd64.whl
+```
+
+```bash
+# Linux x86-64, glibc 2.28+
+python3 -m pip install https://github.com/JVCSampaio/quditstim/releases/download/v0.1.1/quditstim-0.1.1-cp39-abi3-manylinux_2_28_x86_64.whl
+```
+
+```python
+from quditstim import QuditCode
+
+r = QuditCode.builtin("pg23").simulate(p=0, cycles=2, shots=4096, threads=1)
+assert r.audit_passed and r.fails_corr == 0 and r.shots == 4096
+print(f"{r.fails_corr} failures in {r.shots} shots")
+```
+
+Run `quditstim --shots 262144 --threads 1` for a short benchmark. The simulator
+rounds shot budgets up to a multiple of 256. Use the returned `shots` count
+and fix the thread count and seed when comparing runs.
+
+### Build from source
+
+To install with a local C++20 compiler, run `python -m pip install .` in this
+checkout. Use MSVC on Windows or GCC/Clang on Linux.
+For the standalone benchmark and development tests, build the C++20 command-line simulator and shared library. The Python interface uses NumPy. The benchmark plot also requires Matplotlib.
 
 **Linux** · GCC or Clang, GNU Make
 
@@ -29,10 +60,10 @@ python tests/test_quditstim.py
 
 ### Simulate a qutrit memory
 
-Run this example from the repository root after building the shared library. It estimates the probability that recovery fails after two cycles at a physical error probability of 0.001.
+Run this example after installing the package. It estimates the probability that recovery fails after two cycles at a physical error probability of 0.001.
 
 ```python
-from python.quditstim import QuditCode
+from quditstim import QuditCode
 
 code = QuditCode.builtin("pg23")
 result = code.simulate(p=0.001, cycles=2, shots=1_024_000)

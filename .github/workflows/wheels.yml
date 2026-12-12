@@ -1,0 +1,65 @@
+name: Python distributions
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build from sdist and check compatibility
+        run: |
+          export PATH="/opt/python/cp311-cp311/bin:$PATH"
+          python -m pip install build
+          python -m build
+          auditwheel repair --plat manylinux_2_28_x86_64 --only-plat -w wheels dist/*.whl
+          cp dist/*.tar.gz wheels/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: wheels/*
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.whl
+          if-no-files-found: error
+  installed:
+    needs: [linux, windows]
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.9', '3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ runner.os == 'Windows' && 'windows' || 'linux' }}
+          path: dist
+      - name: Run tests outside the checkout
+        shell: bash
+        run: |
+          python -m pip install dist/*.whl
+          cp tests/test_quditstim.py "$RUNNER_TEMP/test_installed.py"
+          cd "$RUNNER_TEMP"
+          python -I test_installed.py
+          quditstim --shots 262144 --threads 1

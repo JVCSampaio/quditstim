@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "quditstim"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bit-sliced AVX2 C++20 Pauli-frame simulator and automatic Flag-FT compiler for ternary (F_3) qutrit CSS quantum error correction"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.22"]
 authors = [{name = "Joao Vitor Costa"}]
@@ -19,3 +19,10 @@ plot = ["matplotlib>=3.6"]
 [tool.setuptools]
 package-dir = {"" = "python"}
 py-modules = ["quditstim"]
+
+[project.scripts]
+quditstim = "quditstim:main"
+
+[project.urls]
+Source = "https://github.com/JVCSampaio/quditstim"
+Issues = "https://github.com/JVCSampaio/quditstim/issues"

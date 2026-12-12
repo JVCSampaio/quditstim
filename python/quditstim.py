@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import importlib.util
 import math
 import os
 import platform
@@ -99,9 +100,13 @@ def _load_library(lib_path: Optional[Path] = None) -> ctypes.CDLL:
             if platform.system() == "Windows"
             else ["libquditstim.so", "libquditstim.dylib"]
         )
-        candidates = ([Path(env_path)] if env_path else []) + [
+        candidates = [Path(env_path)] if env_path else []
+        spec = importlib.util.find_spec("_quditstim_native")
+        if spec and spec.origin and Path(spec.origin).resolve().parent == here:
+            candidates.append(Path(spec.origin))
+        candidates.extend([
             d / nm for d in search_dirs for nm in names
-        ]
+        ])
         for cand in candidates:
             if cand.exists():
                 lib_path = cand
@@ -202,6 +207,9 @@ class QuditCode:
         threads: int = 0,
         seed: int = 20261209,
     ) -> SimResult:
+        """Simulate batches of 256 shots. The returned count includes padding."""
+        if not 0 <= p <= 1 or cycles < 1 or shots < 1 or threads < 0:
+            raise ValueError("Require 0 <= p <= 1, positive cycles and shots, and threads >= 0")
         if confirm_mode not in CONFIRM_MODES:
             raise ValueError(f"Unknown confirm_mode '{confirm_mode}'. Valid: {list(CONFIRM_MODES)}")
         out = _SimOutC()
@@ -240,9 +248,13 @@ def run_reproducible_suite(shots: int = 4_096_000, threads: int = 0) -> None:
         )
 
 
-if __name__ == "__main__":
+def main() -> None:
     ap = argparse.ArgumentParser(description="QuditStim v0.1 Python Runner")
     ap.add_argument("--shots", type=int, default=4_096_000)
     ap.add_argument("--threads", type=int, default=0)
     args = ap.parse_args()
     run_reproducible_suite(shots=args.shots, threads=args.threads)
+
+
+if __name__ == "__main__":
+    main()
