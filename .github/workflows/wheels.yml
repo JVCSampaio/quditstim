@@ -42,8 +42,9 @@ jobs:
   installed:
     needs: [linux, windows]
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-22.04, windows-latest]
         python: ['3.9', '3.11', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
