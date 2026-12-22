@@ -1,0 +1,31 @@
+name: Publish verified QuditStim 0.1.1 to PyPI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'JVCSampaio/quditstim'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download release files and verify checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir dist
+          cd dist
+          cat > ../checksums <<'HASHES'
+          b47d6d7d8ab45a058c52bb2dc33f5a7ec8ef96fa972a066798bedeb650c99b5f  quditstim-0.1.1-cp39-abi3-manylinux_2_28_x86_64.whl
+          de5df26211d103c96600337be4f72bca11c879dd762c1a4b2fd6dcade6f0833b  quditstim-0.1.1.tar.gz
+          2a888bce41486a1edcd8a10beaaed54b91d28b1ea5b22501e4bf236e3b69460e  quditstim-0.1.1-cp39-abi3-win_amd64.whl
+          HASHES
+          while read -r digest file; do
+            gh release download v0.1.1 --repo JVCSampaio/quditstim --pattern "$file"
+          done < ../checksums
+          sha256sum --check ../checksums
+      - uses: pypa/gh-action-pypi-publish@release/v1
