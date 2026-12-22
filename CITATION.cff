@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use quditstim in your research, please cite the software and specify the release or commit."
+type: software
+title: "QuditStim: Qutrit circuit simulation for quantum error correction"
+authors:
+  - family-names: "Sampaio"
+    given-names: "João Vitor"
+    orcid: "https://orcid.org/0009-0007-5090-0524"
+repository-code: "https://github.com/JVCSampaio/quditstim"
+license: MIT
+keywords:
+  - quantum error correction
+  - qutrits
+  - circuit simulation
