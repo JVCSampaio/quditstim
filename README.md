@@ -32,6 +32,14 @@ assert r.audit_passed and r.fails_corr == 0 and r.shots == 4096
 print(f"{r.fails_corr} failures in {r.shots} shots")
 ```
 
+Expected output from the noiseless example
+
+```text
+0 failures in 4096 shots
+```
+
+The assertion checks the extraction audit, the recovery count and the number of shots. For a noisy experiment, change `p=0` to `p=0.001` and remove the zero-failure assertion.
+
 Run `quditstim --shots 262144 --threads 1` for a short benchmark. The simulator
 rounds shot budgets up to a multiple of 256. Use the returned `shots` count
 and fix the thread count and seed when comparing runs.
@@ -73,6 +81,8 @@ print(f"Recovery failures: {result.fails_corr:,} / {result.shots:,}")
 To use your own code, pass its X and Z check matrices and logical generators to `QuditCode.from_css_matrices`. The test suite includes a [complete NumPy example](tests/test_quditstim.py).
 
 ## Benchmarks
+
+**What a shot measures.** Each shot runs a memory experiment and contributes to aggregate recovery statistics. Returning every measurement from a general circuit simulator has a different cost. Compare throughput only with matched circuits, noise, confirmation rules, thread counts and outputs.
 
 **Surface d=3 reached 1.27 billion shots/s for one cycle and 640 million shots/s for two.** A shot is one simulated memory experiment. Both measurements used targeted bare confirmation at physical error probability 3e-4 on an AMD Ryzen 5 5600 (6 cores, 12 threads), Windows 11 build 26300, AMD Clang 23.0.0git and AVX2.
 
